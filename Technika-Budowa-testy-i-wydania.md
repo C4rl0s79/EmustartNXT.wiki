@@ -1,0 +1,152 @@
+<!-- wiki: z repozytorium EmustartNXT (scripts/publish_wiki.py) — zmiany wprowadzaj w repozytorium: openwiki/operacje/budowa-testy-i-wydania.md -->
+
+# Budowa, testy i wydania
+
+Repozytorium ma dwa niezależnie wydawane programy, rozróżniane **przedrostkiem tagu**:
+`emustart-vX.Y.Z` (EmuStart: klient, serwer, APK) i `lumen-vX.Y.Z` (Lumen). Aktualizatory obu
+programów czytają listę wydań `C4rl0s79/EmustartNXT` i wybierają najnowsze ze swoim przedrostkiem
+(`lumen/src/main/updater.ts`; dla EmuStart — `emustart/CLAUDE.md`, sekcja „Wydania”).
+
+## EmuStart (`emustart/`)
+
+### Budowa lokalna
+
+`emustart/build.ps1` (PowerShell, Windows):
+
+1. `python -m pytest -q tests` (przy niepowodzeniach — ponowienie `--lf`);
+2. `python -m PyInstaller --noconfirm --clean emustart.spec`;
+3. ZIP-y: `dist\EmuStart-<wersja>-win64.zip` (`dist\EmuStart\EmuStart.exe`) i
+   `dist\EmuStart-Server-<wersja>-win64.zip` (`dist\EmuStartServer\EmuStartServer.exe`).
+
+Wymagania: Python 3.14 (CI: „compression.zstd jest od 3.14”), `pip install -r requirements.txt
+pyinstaller pillow` (`.github/workflows/windows.yml`). Uruchamianie ze źródeł: `python main.py`,
+`python server_main.py` — zob. [Klienci EmuStart](Technika-Klienci-EmuStart),
+[EmuStart Server](Technika-Serwer-EmuStart); opis dla użytkownika:
+`emustart/docs/wiki/Budowa-ze-źródeł.md`.
+
+Wersja programu jest w `emustart/emustart/__init__.py`; APK bierze ją stamtąd.
+
+### Testy
+
+- `python -m pytest -q` w `emustart/` — przed PR porównać liczbę niepowodzeń z `main`
+  (część testów działa tylko pod Windows) — `emustart/CLAUDE.md`.
+- Zmiana w `web/`: `python main.py --browser` i przejście klawiaturą po interfejsie (Playwright/Chromium).
+
+### CI
+
+| Workflow | Wyzwalacz | Co robi |
+|---|---|---|
+| `.github/workflows/windows.yml` | push na `main` i PR (zmiany w `emustart/…`), tag `emustart-v*`, ręcznie | `windows-latest`, Python 3.14, `build.ps1` (testy + PyInstaller), ZIP-y jako artefakty; przy tagu: podpis i dołączenie do wydania |
+| `.github/workflows/android.yml` | push na `main` (zmiany w Androidzie), ręcznie | `ubuntu-latest`, JDK 17, Gradle 8.11.1, `gradle -p android assembleRelease`; APK jako artefakt |
+
+Przy tagu `emustart-v*` `windows.yml`:
+
+1. podpisuje oba ZIP-y (`python tools/release_sign.py sign`, potem `verify`) kluczem z sekretu
+   `EMUSTART_SIGNING_KEY`;
+2. jeśli wydania jeszcze nie ma — tworzy je (`gh release create`) z opisem wyciętym z sekcji tej wersji
+   w `emustart/CHANGELOG.md`;
+3. dołącza ZIP-y i pliki `.sig` (`gh release upload --clobber`).
+
+Wyzwalacz tagów w `android.yml` jest **wyłączony** (`# tags: ["emustart-v*"]` — „do przeniesienia
+sekretów podpisu APK do EmustartNXT”), więc wydania nie dostają dziś APK z CI. Sekrety podpisu APK
+używane przez workflow: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+`ANDROID_KEY_PASSWORD`.
+
+> W `lumen/engine/.github/workflows/` leżą stare kopie workflowów z repozytorium EmuStart. GitHub
+> uruchamia tylko workflowy z `.github/workflows/` w katalogu głównym, więc te kopie nie działają.
+
+### Podpis wydań (`emustart/emustart/signing.py`)
+
+Ed25519. Podpisywana jest wiadomość `emustart-release-v1\n<nazwa pliku>\n<sha256 hex>` — podpis jednego
+pliku nie pasuje do innego. Plik `<nazwa>.sig` (base64) leży obok pliku w wydaniu. Klucz publiczny
+jest wbudowany w program (`RELEASE_PUBKEY`), prywatny — tylko w sekrecie CI. Ten sam moduł zna
+osobny klucz Lumena: serwer sprawdza nim instalator Lumena przed udostępnieniem go do pobrania
+(`emustart/emustart/clientdist.py`).
+
+### Procedura wydania (z `emustart/CLAUDE.md`)
+
+PR z wydaniem = podbita wersja w `emustart/__init__.py` + wpis w `CHANGELOG.md`. Tag `emustart-vX.Y.Z`
+wypycha się dopiero po scaleniu PR do `main`.
+
+## Lumen (`lumen/`)
+
+### Budowa i uruchamianie
+
+Skrypty z `lumen/package.json`:
+
+| Polecenie | Działanie |
+|---|---|
+| `npm install` | zależności (Node.js 22+) |
+| `npm run dev` | aplikacja z przeładowaniem na żywo; silnik ze źródeł (`py -3 engine/engine_main.py`) |
+| `npm run build` / `npm start` | build produkcyjny / podgląd |
+| `npm run build:engine` | `EmuStartEngine.exe` (PyInstaller, `engine/lumen-engine.spec`) |
+| `npm run dist` | silnik + electron-vite + electron-builder → `release/Lumen-<wersja>-portable.zip`, `release/Lumen-<wersja>-setup.exe` |
+| `npm run dist:dir` | jak `dist`, ale tylko rozpakowana aplikacja (`release/win-unpacked`) |
+
+Silnik ze źródeł wymaga Pythona 3.12+ i `pip install -r engine/requirements.txt` (`lumen/README.md`).
+
+### Testy
+
+- `npm test` — vitest; `npm run typecheck` — `tsc --noEmit`;
+- `npm run test:engine` — `pytest` w `lumen/engine/tests`.
+
+### CI i wydanie Lumena (`.github/workflows/lumen.yml`)
+
+| Zadanie | Wyzwalacz | Co robi |
+|---|---|---|
+| `test` | PR i push na `main` (zmiany w `lumen/**`), tag `lumen-v*`, ręcznie | `windows-latest`, Node 24, Python 3.14: `npm ci`, `npm run typecheck`, `npm test`, `pytest` w `lumen/engine/tests` |
+| `build` | tag `lumen-v*` albo ręcznie, po `test` | silnik (`python -m PyInstaller … lumen-engine.spec`) i Lumen (`electron-vite build`, `electron-builder --publish never`) |
+
+Przy tagu `lumen-vX.Y.Z` zadanie `build` dodatkowo:
+
+1. sprawdza, że `X.Y.Z` zgadza się z wersją w `lumen/package.json` (inaczej błąd);
+2. podpisuje `Lumen-X.Y.Z-portable.zip` i `Lumen-X.Y.Z-setup.exe` skryptem
+   `scripts/sign-release.mjs` — klucz Ed25519 (PEM) z sekretu `LUMEN_SIGNING_KEY`, zapisany na czas kroku
+   do pliku tymczasowego; skrypt sprawdza zgodność z `RELEASE_PUBKEY` w `src/main/releaseSigning.ts`
+   i podpisuje wiadomość `lumen-release-v1\n<nazwa>\n<sha256>`;
+3. zakłada wydanie (jeśli go nie ma) z opisem z treści adnotowanego tagu i dołącza oba pliki z `.sig`.
+
+Ręczne uruchomienie buduje to samo bez podpisu i wydania (pliki jako artefakty przebiegu). Procedura
+opiekuna (`lumen/README.md`, „Wydanie (GitHub Actions)”): PR z wersją w `package.json` i
+`package-lock.json`, po scaleniu adnotowany tag `git tag -a lumen-vX.Y.Z --cleanup=verbatim -F <notatki>`
+(`--cleanup=verbatim` zachowuje nagłówki Markdown `#`) i jego push.
+
+Awaryjnie lokalnie: `npm run dist`, potem `scripts/sign-release.mjs` z kluczem w `LUMEN_SIGNING_KEY_FILE`.
+
+## Automatyczna aktualizacja OpenWiki
+
+`.github/workflows/openwiki-update.yml` (push na `main` poza `openwiki/**`, ręcznie):
+
+- działa tylko, gdy ustawiono zmienne repozytorium `OPENWIKI_PROVIDER` i `OPENWIKI_MODEL_ID` oraz
+  sekret z kluczem dostawcy (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`,
+  `GEMINI_API_KEY` albo `COPILOT_API_KEY`); bez `OPENWIKI_PROVIDER` push pomija zadanie;
+- instaluje `openwiki@0.9.0`, uruchamia `openwiki code --update --print` z wyłączoną telemetrią;
+- usuwa `openwiki/.run.json` i otwiera PR (gałąź `openwiki/update`) wyłącznie ze zmianami w `openwiki/`,
+  bez auto-merge;
+- wymaga ustawienia Settings → Actions → General → „Allow GitHub Actions to create and approve pull
+  requests”.
+
+Bez dostawcy w CI wiki aktualizuje się lokalnie (Claude Code z integracją OpenWiki).
+
+## Powiązane
+
+- [Przegląd systemu](Technika-Przegląd-systemu)
+- [Konfiguracja, porty, ścieżki i logi](Technika-Konfiguracja-porty-ścieżki-i-logi)
+- [Lumen — aktualizator](Technika-Lumen#aktualizator)
+
+
+## Pliki źródłowe
+
+- [`.github/workflows/android.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/android.yml)
+- [`.github/workflows/lumen.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/lumen.yml)
+- [`.github/workflows/openwiki-update.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/openwiki-update.yml)
+- [`.github/workflows/windows.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/windows.yml)
+- [`emustart/build.ps1`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/build.ps1)
+- [`emustart/emustart/signing.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/signing.py)
+- [`lumen/electron-builder.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/electron-builder.yml)
+- [`lumen/package.json`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/package.json)
+- [`lumen/README.md`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/README.md)
+- [`lumen/scripts/sign-release.mjs`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/scripts/sign-release.mjs)
+
+---
+_Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._
