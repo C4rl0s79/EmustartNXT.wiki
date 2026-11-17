@@ -59,6 +59,19 @@ a zgodą. Proces podniesiony przyjmuje tylko znane rodzaje kroków (`reg_set`, `
 usuwa dodane (`undo_steps`); deinstalator przywraca też HKCU sprzed instalacji, a pliki poza folderem gry
 (Dokumenty, AppData) usuwa tylko na wybór gracza.
 
+**Naprawa rejestru `GOG.com\Games` (etap 6, EmuStart 0.66.3 / Lumen 1.0.74).** Wpisy `HKLM\Software\GOG.com\Games\<id>`
+(nazwa, ścieżka, plik gry — czytają je PyLinks, łatki i narzędzia GOG) dostaje każda nowa instalacja jako kroki
+„compat”. Gry zainstalowane wcześniej (przed Lumenem 1.0.58) ich nie miały. Lumen jako administrator raz przy
+starcie woła `gog_repair_registry` (`api.py` → `goglib.repair_registry` → `goginstall.repair_registry`, przed
+`gog_admin_pending` / `gog_finish_admin_all` w `lumen/src/main/gog/provider.ts`):
+- gra EmuStart, która nigdy nie miała kroków „compat” rejestru, a jej klucz jest niekompletny (brak nazwy, ścieżki
+  albo pliku gry, albo ścieżka do innego folderu), dostaje te same kroki co nowa instalacja (`registry_repair_acts`;
+  gry z zadaniem w toku — przy następnym starcie);
+- martwy klucz gry spoza EmuStart (nie gra EmuStart, nie jej DLC, nie klucz zapisany jej skryptem) — bez `PATH`
+  albo z `PATH` do folderu, którego nie ma, gdy jego dysk jest podłączony — jest usuwany od razu
+  (`orphan_registry_steps`); usunięte wartości trafiają do `<dane>/gog/admin/removed-keys.json`.
+Bez uprawnień administratora (klient EmuStart) wywołanie nic nie robi.
+
 ## Uruchamianie
 
 Zadanie gry z `goggame-<id>.info` (`pick_play_task` w `gogfinal.py`): główne zadanie kategorii „game”, potem
@@ -98,6 +111,7 @@ Gra GOG ma w bibliotece id `gog:<productId>` (`lumen/src/main/gog/provider.ts`);
 - [`emustart/emustart/gogfinal.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/gogfinal.py)
 - [`emustart/emustart/goginstall.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/goginstall.py)
 - [`emustart/emustart/gogsaves.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/gogsaves.py)
+- [`lumen/src/main/gog/provider.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/gog/provider.ts)
 
 ---
 _Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._

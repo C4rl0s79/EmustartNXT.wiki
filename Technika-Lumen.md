@@ -46,8 +46,10 @@ Serie gier (z IGDB przez serwer) idą do okien osobnym kanałem, nie w migawce b
 Identyfikatory: `steam:<appid>`, `shortcut:<appid32>`, `emu:<game_id>` (id z serwera, takie samo na
 każdym urządzeniu) — `lumen/docs/INTEGRATION.md` §3.
 
-Wspólna lista zadań (pobieranie Steam, uruchamianie/pobieranie/emulatory/zapisy EmuStart) jest
-w `src/main/core/jobs.ts`.
+Wspólna lista zadań (pobieranie Steam, uruchamianie/pobieranie/emulatory/zapisy EmuStart, instalacje GOG) jest
+w `src/main/core/jobs.ts`. Pobieranie Steam ma bajty z `appmanifest_<id>.acf`; prędkość i czas do końca liczy
+`RateMeter` z kolejnych odczytów (okno 30 s, zegar monotoniczny, liczniki stojące dłużej niż okno — bez prędkości),
+a `UnifiedLibrary` odświeża zadania co 10 s, gdy trwa pobieranie Steam.
 
 ## Dwa układy jednego interfejsu
 
@@ -63,7 +65,9 @@ układu, F11 — pełny ekran okna, F12 — DevTools (w trybie deweloperskim).
 `DeckWindow` (`src/main/deckWindow.ts`) to opcjonalny interfejs na pulpicie: belka nad tapetą i pod
 oknami aplikacji (`desktopLayer.ts`), bez fokusu, poza Alt+Tab i paskiem zadań, na ekranie głównym.
 Okno istnieje tylko, gdy Deck jest włączony w ustawieniach. Deck dostaje migawkę tylko z gier na tym
-komputerze i 40 ostatnio granych. Autostart z Windows (`--deck`): w wersji zainstalowanej, działającej jako
+komputerze, gier w trakcie pobierania (`onDeck` w `src/shared/deck.ts`) i 40 ostatnio granych, oraz listę zadań
+(kanał `jobsChanged`): kafelek pobieranej gry ma pasek z procentem, prędkością i czasem do końca (`tileProgress`
+w `deck/DeckPanel.tsx`; każdy kafelek śledzi tylko swoje zadanie). Autostart z Windows (`--deck`): w wersji zainstalowanej, działającej jako
 administrator — zadanie Harmonogramu z najwyższymi uprawnieniami i opóźnieniem po zalogowaniu
 (`elevation.ts`; wpis Run nie uruchomiłby programu wymagającego uprawnień), ze źródeł — wpis Run w rejestrze
 użytkownika.
@@ -138,6 +142,7 @@ Budowa i wydanie Lumena: [Budowa, testy i wydania](Technika-Budowa-testy-i-wydan
 ## Pliki źródłowe
 
 - [`lumen/electron-builder.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/electron-builder.yml)
+- [`lumen/src/main/core/jobs.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/core/jobs.ts)
 - [`lumen/src/main/core/uiMode.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/core/uiMode.ts)
 - [`lumen/src/main/core/unifiedLibrary.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/core/unifiedLibrary.ts)
 - [`lumen/src/main/dataDir.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/dataDir.ts)
@@ -147,7 +152,9 @@ Budowa i wydanie Lumena: [Budowa, testy i wydania](Technika-Budowa-testy-i-wydan
 - [`lumen/src/main/instances.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/instances.ts)
 - [`lumen/src/main/updater.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/updater.ts)
 - [`lumen/src/preload/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/preload/index.ts)
+- [`lumen/src/renderer/src/deck/DeckPanel.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/deck/DeckPanel.tsx)
 - [`lumen/src/renderer/src/lib/artCache.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/lib/artCache.ts)
+- [`lumen/src/shared/deck.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/shared/deck.ts)
 
 ---
 _Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._
