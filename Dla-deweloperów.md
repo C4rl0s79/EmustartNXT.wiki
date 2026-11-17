@@ -23,7 +23,8 @@ Kierunek: klient EmuStart przechodzi do Lumena, EmuStart zostaje serwerem.
 
 Szczegóły i wydania: [Budowa, testy i wydania](Technika-Budowa-testy-i-wydania). Oba programy wydaje
 GitHub Actions: EmuStart przy tagu `emustart-v…` (`.github/workflows/windows.yml`), Lumen przy tagu
-`lumen-v…` (`.github/workflows/lumen.yml`).
+`lumen-v…` (`.github/workflows/lumen.yml`). Po każdym wydaniu odświeża się tę wiki i publikuje wiki GitHub — procedura w `AGENTS.md`
+(„Dokumentacja po wydaniu”).
 
 ## Która strona odpowiada na pytanie
 

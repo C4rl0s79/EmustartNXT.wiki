@@ -148,8 +148,17 @@ jej ręcznie (`README.md`, sekcja „Wiki”):
 Skrypt tworzy `Home` i `_Sidebar`, przerywa przy dwóch stronach o tej samej nazwie albo linku do nieznanej strony
 OpenWiki, usuwa strony, które sam kiedyś zapisał (znacznik w pierwszej linii), a których nie ma już w źródłach,
 i zostawia strony dodane ręcznie. Użycie: `git clone https://github.com/C4rl0s79/EmustartNXT.wiki.git <folder>`,
-potem `python scripts/publish_wiki.py <folder>` (podgląd zmian) albo z `--push` (commit i push). Nowa strona
-OpenWiki wymaga wpisu w `OPENWIKI_PAGES`.
+potem `python scripts/publish_wiki.py <folder>` (podgląd: pliki w kopii wiki, bez dodawania do gita) albo z `--push`
+(commit i push; wysyła też commit z wcześniejszego przebiegu, którego push się nie udał). Nowa strona OpenWiki
+wymaga wpisu w `OPENWIKI_PAGES`.
+
+### Dokumentacja po wydaniu (`AGENTS.md`)
+
+Wydanie EmuStart albo Lumena jest zakończone dopiero po odświeżeniu dokumentacji: przebieg OpenWiki `update`
+w języku `pl` z `main` (w Claude Code: `/openwiki`), nowa strona OpenWiki dopisana do `OPENWIKI_PAGES`, zmiany dla
+gracza w `lumen/docs/wiki/` albo `emustart/docs/wiki/`, PR z gałęzi `docs/wiki-<wersja>`, a po scaleniu
+`python scripts/publish_wiki.py <kopia wiki> --push`. Gdy OpenWiki nie ma nic do zmiany — tylko publikacja, jeśli
+zmieniły się strony gracza (`AGENTS.md`, sekcja 7; odnośniki w `emustart/CLAUDE.md` i `README.md`).
 
 ## Powiązane
 
@@ -164,6 +173,7 @@ OpenWiki wymaga wpisu w `OPENWIKI_PAGES`.
 - [`.github/workflows/lumen.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/lumen.yml)
 - [`.github/workflows/openwiki-update.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/openwiki-update.yml)
 - [`.github/workflows/windows.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/windows.yml)
+- [`AGENTS.md`](https://github.com/C4rl0s79/EmustartNXT/blob/main/AGENTS.md)
 - [`emustart/build.ps1`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/build.ps1)
 - [`emustart/emustart/signing.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/signing.py)
 - [`lumen/electron-builder.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/electron-builder.yml)
