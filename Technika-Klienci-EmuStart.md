@@ -122,6 +122,27 @@ Pozostałe pliki Kotlin dzielą się zadaniami: `Server.kt` (adres serwera, toke
 `Emulators.kt`/`Installer.kt`/`EmuProfile.kt`/`Bios.kt` (emulatory i BIOS-y), `SaveSync.kt`/`Saves.kt`
 (zapisy), `Prefs.kt` (ustawienia).
 
+### „★ Serie” i „★ Kolekcje” (od 0.67.0)
+
+Na końcu karuzeli systemów aplikacja pokazuje dwie dodatkowe karty — tylko na Androidzie i tylko wtedy, gdy coś
+zawierają. Klient Windows ich nie ma: `groupCards` w `web/app.js` zwraca pustą listę, gdy `platform` nie jest
+`android`, a `groups_list` / `group_games` w `emustart/emustart/api.py` zwracają puste listy.
+
+- **Liczenie w tle.** `get_state` w `Bridge.kt` dokłada liczby grup (`groups`) i woła `refreshGroupsLater`:
+  najwyżej co 10 minut, w puli wątków, z kopii pełnych list gier systemów (pamięć albo plik `lista-gry-*`).
+  Systemu bez pełnej listy nie liczy od razu — wczytuje jego listę w tle, ale tylko dla systemów do 5000 gier;
+  wtedy ponawia za minutę, najwyżej 5 razy, potem znów co 10 minut. Błąd serwera zostawia poprzednie grupy.
+- **Serie** (`buildSeries`): `GET /v1/series`, klucz `system|tytuł` liczony jak `igdbseries.key_of` na serwerze;
+  seria = kolekcja IGDB z co najmniej dwoma tytułami tego samego systemu, gry w kolejności wydania.
+- **Kolekcje** (`buildCollections`): `GET /v1/collections` z kontem gracza (profil telefonu, jak przy zapisach);
+  gry dopasowane po `SaveSync.gameId(system, nazwa)`, gry, których serwer telefonu nie ma, są pomijane.
+- **Interfejs.** Lista grup to wiersze-foldery na ekranie listy gier; A otwiera grupę (`group_games(rodzaj,
+  klucz)` — po stałym kluczu, bo lista może się przeliczyć w tle), B wraca na listę grup, a z niej do systemów.
+  Na wierszu grupy nie ma opcji gry, przypięcia ani filtrów. Gdy karta zniknie, kiedy gracz jest w środku, interfejs
+  wraca na ekran systemów.
+
+Szczegóły serii i kolekcji (serwer, Lumen): [Serie i kolekcje gier](Technika-Serie-gier).
+
 ### Wybór adresu serwera na Androidzie
 
 `Server.kt` łączy adres wpisany przez użytkownika z adresami podanymi przez serwer
@@ -146,8 +167,10 @@ Pozostałe pliki Kotlin dzielą się zadaniami: `Server.kt` (adres serwera, toke
 ## Pliki źródłowe
 
 - [`emustart/android/app/build.gradle.kts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/build.gradle.kts)
+- [`emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/Bridge.kt`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/Bridge.kt)
 - [`emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/MainActivity.kt`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/MainActivity.kt)
 - [`emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/Server.kt`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/Server.kt)
+- [`emustart/emustart/api.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/api.py)
 - [`emustart/emustart/dosmidi.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/dosmidi.py)
 - [`emustart/emustart/goglib.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/goglib.py)
 - [`emustart/emustart/launcher.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/launcher.py)

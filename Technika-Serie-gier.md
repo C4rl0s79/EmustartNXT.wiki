@@ -1,6 +1,6 @@
 <!-- wiki: z repozytorium EmustartNXT (scripts/publish_wiki.py) — zmiany wprowadzaj w repozytorium: openwiki/przeplywy/serie-gier.md -->
 
-# Serie gier (IGDB)
+# Serie i kolekcje gier
 
 Na listach Lumena gry jednej serii stoją razem, pod nazwą serii, w kolejności wydania. Przynależności do serii nie
 da się wyczytać z samego tytułu, więc źródłem jest **IGDB** — zapytania robi **serwer EmuStart** swoimi kluczami
@@ -50,15 +50,36 @@ grupa. Okno „Seria” (`lumen/src/renderer/src/modals/SeriesEditor.tsx`, z Opc
 platformy, które gracz ma (jedna pozycja na grę, z rokiem oryginału i źródłem), wybór serii i grupy z listy
 z wyszukiwaniem, „Utwórz serię” na miejscu, przesuwanie gry „Wcześniej / Później”.
 
+## Kolekcje kont (od EmuStart 0.67.0, Lumen 1.0.75)
+
+Kategorie Lumena są lokalne, ale ich skład z grami EmuStart trafia na serwer, żeby APK mógł je pokazać.
+
+- **Lumen** (`emuCollections` w `lumen/src/main/art/artSync.ts`, `syncCollections` w `lumen/src/main/index.ts`):
+  po każdej synchronizacji grafik (co 10 minut) wysyła własne kategorie (`kind: custom`) z grami EmuStart; gra to
+  `sid` = `savesync.game_id(system, nazwa)`, a grupa wersji (`emugrp:`) — wszystkie jej wersje. Kolekcje Steam
+  i kategorie bez gier EmuStart nie są wysyłane. Silnik: `collections_sync` → `artsync.collections` →
+  `POST /v1/collections`; starszy serwer (404) — tylko wpis w logu.
+- **Serwer** (`emustart/emustart/usercollections.py`, plik `<dane serwera>/collections.json`): każde urządzenie konta
+  ma własny zestaw; nowy zestaw zastępuje tylko zestaw tego urządzenia (drugi komputer bez tych kategorii ich nie
+  kasuje). `GET /v1/collections` łączy zestawy po nazwie (bez wielkości liter, pisownia z najnowszego zestawu), bez
+  powtórzeń gier. Nie liczą się urządzenia odwołane ani nieaktywne od 90 dni; zestaw wysłany z tokenem profilu innego
+  konta (gracz zalogowany na cudzym komputerze) jest zapisany pod tym kontem i też się liczy.
+- **APK** pokazuje serie i kolekcje jako „★ Serie” i „★ Kolekcje” na ekranie systemów (seria = kolekcja IGDB
+  z co najmniej dwoma tytułami tego samego systemu) — [Klienci EmuStart](Technika-Klienci-EmuStart).
+  Ręczne poprawki serii z Lumena nie trafiają na serwer, więc APK pokazuje serie z IGDB.
+
 ## Testy
 
-`emustart/tests/test_igdb_series.py`, `emustart/tests/test_series_sync.py`, `lumen/tests/series.test.ts`,
-`lumen/tests/seriesSync.test.ts`.
+`emustart/tests/test_igdb_series.py`, `emustart/tests/test_series_sync.py`, `emustart/tests/test_usercollections.py`,
+`lumen/tests/series.test.ts`, `lumen/tests/seriesSync.test.ts`, `lumen/tests/prefs.test.ts` (kolekcje dla APK).
 
 
 ## Pliki źródłowe
 
 - [`emustart/emustart/igdbseries.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/igdbseries.py)
+- [`emustart/emustart/usercollections.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/usercollections.py)
+- [`lumen/src/main/art/artSync.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/art/artSync.ts)
+- [`lumen/src/main/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/index.ts)
 - [`lumen/src/main/series.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/series.ts)
 - [`lumen/src/shared/series.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/shared/series.ts)
 
