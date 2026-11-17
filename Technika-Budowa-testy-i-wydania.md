@@ -37,7 +37,7 @@ Wersja programu jest w `emustart/emustart/__init__.py`; APK bierze ją stamtąd.
 | Workflow | Wyzwalacz | Co robi |
 |---|---|---|
 | `.github/workflows/windows.yml` | push na `main` i PR (zmiany w `emustart/…`), tag `emustart-v*`, ręcznie | `windows-latest`, Python 3.14, `build.ps1` (testy + PyInstaller), ZIP-y jako artefakty; przy tagu: podpis i dołączenie do wydania |
-| `.github/workflows/android.yml` | push na `main` (zmiany w Androidzie), ręcznie | `ubuntu-latest`, JDK 17, Gradle 8.11.1, `gradle -p android assembleRelease`; APK jako artefakt |
+| `.github/workflows/android.yml` | push na `main` (zmiany w Androidzie), tag `emustart-v*`, ręcznie | `ubuntu-latest`, JDK 17, Gradle 8.11.1, `gradle -p android assembleRelease`; APK jako artefakt; przy tagu: podpis wydania i dołączenie do wydania |
 
 Przy tagu `emustart-v*` `windows.yml`:
 
@@ -47,10 +47,14 @@ Przy tagu `emustart-v*` `windows.yml`:
    w `emustart/CHANGELOG.md`;
 3. dołącza ZIP-y i pliki `.sig` (`gh release upload --clobber`).
 
-Wyzwalacz tagów w `android.yml` jest **wyłączony** (`# tags: ["emustart-v*"]` — „do przeniesienia
-sekretów podpisu APK do EmustartNXT”), więc wydania nie dostają dziś APK z CI. Sekrety podpisu APK
-używane przez workflow: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
-`ANDROID_KEY_PASSWORD`.
+Przy tagu `emustart-v*` `android.yml` buduje podpisane APK, podpisuje je też podpisem wydania
+(`tools/release_sign.py`, sekret `EMUSTART_SIGNING_KEY` — serwer sprawdza go przed udostępnieniem APK), czeka,
+aż `windows.yml` założy wydanie, i dołącza APK z `.sig`. Wyzwalacz tagów był wyłączony do przeniesienia sekretów
+podpisu APK z dawnego repozytorium EmuStart; od 2026-11-17 (EmuStart 0.66.2) są w EmustartNXT — ten sam klucz co
+dotychczasowa aplikacja, więc telefon instaluje APK jako aktualizację. Sekrety podpisu APK używane przez Gradle
+(`emustart/android/app/build.gradle.kts`): `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` (bez niego alias `emustart`), `ANDROID_KEY_PASSWORD` (bez niego hasło magazynu); bez
+`ANDROID_KEYSTORE_B64` APK jest podpisane kluczem debug.
 
 > W `lumen/engine/.github/workflows/` leżą stare kopie workflowów z repozytorium EmuStart. GitHub
 > uruchamia tylko workflowy z `.github/workflows/` w katalogu głównym, więc te kopie nie działają.
@@ -174,6 +178,7 @@ zmieniły się strony gracza (`AGENTS.md`, sekcja 7; odnośniki w `emustart/CLAU
 - [`.github/workflows/openwiki-update.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/openwiki-update.yml)
 - [`.github/workflows/windows.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/.github/workflows/windows.yml)
 - [`AGENTS.md`](https://github.com/C4rl0s79/EmustartNXT/blob/main/AGENTS.md)
+- [`emustart/android/app/build.gradle.kts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/build.gradle.kts)
 - [`emustart/build.ps1`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/build.ps1)
 - [`emustart/emustart/signing.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/signing.py)
 - [`lumen/electron-builder.yml`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/electron-builder.yml)

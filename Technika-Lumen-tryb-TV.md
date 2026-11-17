@@ -33,11 +33,30 @@ Sterowanie listy: A — strona gry, X — „Graj” od razu (`usePrimaryAction`
 pulpitu), Y — filtry i sortowanie (`TvFilters`, zapamiętane dla grupy), L3 — szukaj, R3 — ulubiona, LB / RB —
 o stronę, LT / RT — skok po literach (`letters.ts`, według klucza sortowania), Start — menu.
 
+Skok po literach bierze literę z klucza sortowania gry (`sortName`, bez „The / A / An”). Gry jednej serii stoją
+na liście razem pod nazwą serii ([Serie gier](Technika-Serie-gier)), więc gra w takim bloku liczy się do
+litery serii: `TvGames` pobiera klucze bloków przez `placedSeriesKeys(system.games)` — te same, których użyło
+`arrangeSeries` przy układaniu grupy — i tylko przy sortowaniu po tytule (inne sortowanie i „Ostatnio grane”
+rozrzucają serie, więc tam litera jest z tytułu). Bez tego skok zatrzymywał się w środku bloku serii (zgłoszenie
+z listy Amiga WHDLoad). Litery z akcentem spoza polskiego alfabetu (É, Ü, Ø, Æ) liczą się jak litera bazowa, bo
+tak sortuje lista; polskie (Ł, Ó…) są osobnymi literami.
+
 Główną akcję gry (X na liście, „Graj” na stronie) wykonuje wspólne `runPrimary` (`lib/primary.ts`): akcja
 niedostępna pokazuje powód zamiast działać. „Graj od początku” to `launchFromStart` — to samo w oknie „Opcje gry”.
 
 Wydajność (decyzje z sesji z zacięciami): tło i logo gry wczytują się dopiero ~350 ms po zatrzymaniu wyboru,
-wstęga używa małych kopii okładek, a animowane plakaty stają tylko w trakcie przewijania.
+wstęga używa małych kopii okładek, a animowane plakaty stają tylko w trakcie przewijania. Gdy wybór stoi,
+`usePrefetchLogos` (`gameParts.tsx`) wczytuje do pamięci obrazów logo dwóch gier z każdej strony, więc krok w bok
+pokazuje logo od razu; logo bez pliku (HTTP 404) nie jest pobierane ponownie, inny błąd — przy następnym
+zatrzymaniu. Miejsce na logo pod listą (`.tv-summary__logo`) ma minimalną wysokość równą wysokości logo, więc
+wczytane logo nie przesuwa wstęgi, a długi tytuł nadal może je powiększyć.
+
+Wstęga (`coverflow`): odbicie okładki (motywy z `games.reflection`, np. Horyzont) to odwrócona kopia okładki
+(`.tv-flow__mirror` w `TvCoverflow.tsx`) z maską zanikania, a nie `-webkit-box-reflect` — Chromium rysował nim
+jedną klatkę, więc odbicie animowanej okładki stało. Kopia używa tego samego adresu obrazu, czyli tego samego
+pliku z pamięci obrazów. Tło wybranej gry zajmuje w tym układzie górną połowę ekranu na całą szerokość (bez
+powolnego przybliżania, które przycinało boki), z kryciem `var(--tv-flow-backdrop, 0.75)` — motyw może je ustawić;
+najwyższa okładka ma 44vh (`--tv-flow-max`).
 
 ### Strona gry
 
@@ -108,7 +127,10 @@ strona „Lumen-tryb-TV” (źródło `lumen/docs/wiki/Lumen-tryb-TV.md`).
 - [`lumen/src/renderer/src/lib/primary.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/lib/primary.ts)
 - [`lumen/src/renderer/src/screens/Settings.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/screens/Settings.tsx)
 - [`lumen/src/renderer/src/tv/gameParts.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/gameParts.tsx)
+- [`lumen/src/renderer/src/tv/letters.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/letters.ts)
 - [`lumen/src/renderer/src/tv/themes.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/themes.ts)
+- [`lumen/src/renderer/src/tv/tv.css`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/tv.css)
+- [`lumen/src/renderer/src/tv/TvCoverflow.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/TvCoverflow.tsx)
 - [`lumen/src/renderer/src/tv/TvGamePage.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/TvGamePage.tsx)
 - [`lumen/src/renderer/src/tv/TvGames.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/TvGames.tsx)
 

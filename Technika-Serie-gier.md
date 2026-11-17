@@ -39,6 +39,9 @@ pasek pod „EmuStart” i Ustawienia → Konta i sklepy → EmuStart → „Ser
 - klucz bez przedrostków marki („Sid Meier's”, „Tom Clancy's”…), znaków ™®©, z „&” = „and”, a tytuł bez dopisków
   wydania (Gold / Enhanced / Definitive / GOTY Edition, Remastered, HD…);
 - seria stoi na liście **pod własną nazwą** (`arrangeSeries`), nie w miejscu pierwszej gry;
+  `arrangeSeries` zapamiętuje dla zwróconej listy klucze, pod którymi postawił bloki serii
+  (`placedSeriesKeys(lista)`; lista nie z `arrangeSeries` — `undefined`); skok po literach w trybie TV bierze z nich
+  literę gry w bloku, więc nie zatrzymuje się w środku serii ([Lumen — tryb TV](Technika-Lumen-tryb-TV));
 - kolejność (`orderSeries`): miejsce ustawione przez gracza, potem data oryginału z IGDB dla każdej gry, która ją
   ma, gry bez niej — między znane po numerze części (arabskim lub rzymskim), dalej data wydania i tytuł.
 
