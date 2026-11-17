@@ -51,7 +51,10 @@ Kolejno (`emustart/server_main.py`):
 3. gdy ustawiono `gog_depots_dir` — indeks archiwum GOG w tle (`gogarchive.refresh`) i reguły zapisów
    gier GOG (`saverules.update_async`, raz na tydzień);
 4. harmonogramy w tle: kopie kont raz dziennie (`acctbackup`), nowe wersje emulatorów raz dziennie
-   (`emustore.scheduler`), programy do pobrania ze strony serwera (`clientdist.scheduler`);
+   (`emustore.scheduler`), programy do pobrania ze strony serwera (`clientdist.scheduler`), pamięć procesu
+   w logu (`memwatch.start` — pierwszy wpis po 10 min, potem co godzinę; także przed i po indeksie GOG) i serie
+   gier z IGDB (`igdbseries.scheduler` — 15 min po starcie, potem raz na dobę; zob.
+   [Serie gier](Technika-Serie-gier));
 5. import kluczy źródeł grafik z `server\art_keys.json` (plik jest potem usuwany);
 6. HTTP na `0.0.0.0:<server_port>` (domyślnie **8740**, `remote.DEFAULT_PORT`); po restarcie z panelu
    (`--restarted`) czeka do 30 s na zwolnienie portu;
@@ -97,9 +100,21 @@ na 30 minut; najwyżej 32 połączenia naraz z jednego adresu.
 - `/admin/…` — API panelu (`emustart/emustart/srvadmin.py`), wyłącznie z tego komputera.
 - Strona serwera (`emustart/emustart/webportal.py`, pliki `web/portal/`) — logowanie Google na
   zaproszenie, kod logowania, programy do pobrania; dostępna także z portu publicznego.
+- W panelu (`emustart/web/server.html`, `server.js`): archiwum GOG z listą „Bez archiwum” (gry GOG Managera bez
+  rekordu w archiwum), postęp serii z IGDB na karcie grafik, wgrywanie paczek motywów trybu TV Lumena
+  (`emustart/emustart/themes.py` — [Motywy trybu TV](Technika-Motywy-TV)).
+
+## Archiwum GOG i pamięć
+
+Archiwum depotów GOG (`gog_depots_dir`) indeksuje `emustart/emustart/gogarchive.py`; zbiór chunków buildu
+trzyma w zwięzłej postaci (`ChunkSet` — posortowane tablice skrótów i rozmiarów zamiast słowników), bo przy
+milionach chunków słowniki zajmowały gigabajty. Przepływ instalacji w kliencie opisuje
+[Gry GOG z archiwum serwera](Technika-Gry-GOG).
 
 ## Powiązane
 
+- [Gry GOG z archiwum serwera](Technika-Gry-GOG), [Serie gier](Technika-Serie-gier),
+  [Motywy trybu TV](Technika-Motywy-TV)
 - [Konfiguracja, porty, ścieżki i logi](Technika-Konfiguracja-porty-ścieżki-i-logi)
 - [Rozwiązywanie problemów](Technika-Rozwiązywanie-problemów)
 - Dokumentacja użytkownika: `emustart/docs/wiki/EmuStart-Server.md`,
@@ -108,6 +123,9 @@ na 30 minut; najwyżej 32 połączenia naraz z jednego adresu.
 
 ## Pliki źródłowe
 
+- [`emustart/emustart/gogarchive.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/gogarchive.py)
+- [`emustart/emustart/igdbseries.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/igdbseries.py)
+- [`emustart/emustart/memwatch.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/memwatch.py)
 - [`emustart/emustart/paths.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/paths.py)
 - [`emustart/emustart/public.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/public.py)
 - [`emustart/emustart/remote.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/remote.py)

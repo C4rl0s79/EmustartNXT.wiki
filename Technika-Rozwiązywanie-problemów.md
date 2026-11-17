@@ -92,22 +92,59 @@ we wszystkich emulatorach (`emustart/emustart/hotkey.py`, `emustart/CHANGELOG.md
 „LB + A” w `lumen/engine/engine_main.py` pochodzi sprzed tej zmiany. Skróty nie działają przy wyłączonej
 obsłudze padów (`--pady=brak`).
 
+## Lumen: logowanie do Xbox się nie udaje
+
+- Komunikat z przyczyną po polsku (konto bez profilu Xbox, konto dziecka, warunki, kraj, weryfikacja wieku) to kod
+  odmowy Xbox Live (`x-err` / `XErr`) przetłumaczony przez `xerrText` (`lumen/src/main/xbox/account.ts`); poprawia
+  się go na koncie Microsoft / xbox.com, nie w Lumenie.
+- Własna aplikacja Azure bez adresu przekierowania `https://login.microsoftonline.com/common/oauth2/nativeclient`
+  (platforma „Aplikacje mobilne i klasyczne”) kończy logowanie błędem dopiero po wpisaniu hasła — sama strona
+  logowania tego nie sprawdza (`emustart/CHANGELOG.md`, etap 19e). Pusty identyfikator w Ustawienia → Zaawansowane
+  przywraca domyślną aplikację „Lumen Launcher”.
+- Gry kupione, ale nigdy nieuruchomione, nie pojawiają się z konta — Lumen czyta historię tytułów (titlehub).
+  Zob. [Xbox i Microsoft Store](Technika-Xbox-i-Microsoft-Store).
+
+## Lumen: druga kopia, uprawnienia, zawieszenia
+
+- **Okno wyboru przy starcie** — działa już inny Lumen (inna wersja albo folder); nowa kopia przekazała prośbę przez
+  pliki w `%LOCALAPPDATA%\Lumen` (`instances.ts`). Osobny profil `LUMEN_USER_DATA` pomija ten mechanizm.
+- **Gra startuje z uprawnieniami administratora** — w logu silnika ostrzeżenie „nie uruchomiono bez uprawnień
+  administratora …”: uruchomienie z tokenem powłoki się nie udało i `unelevated.popen` uruchomił program zwykle
+  (`emustart/emustart/unelevated.py`).
+- **Okno albo Deck przestaje odpowiadać** — `lumen.log` zawiera wpisy `[hang]` („nie odpowiada”, „znów odpowiada”
+  z czasem, awarie procesów, pamięć procesów co 10 min — `hangWatch.ts`) i `[perf]` (zacięcia); to pierwsze miejsce
+  do sprawdzenia.
+
+## Gry DOSBox bez muzyki MT-32 / SC-55
+
+- Port MIDI wybiera się po nazwie (Opcje gry → MIDI → „Wyjścia MIDI…”); gdy żaden program nie gra tego portu
+  (np. loopMIDI bez Munt), gra jest cicha. Silnik uruchamia program grający port przed grą (Munt `mt32emu-qt.exe`
+  dla MT-32 albo program z `midi_mt32_app` / `midi_sc55_app`) tylko wtedy, gdy go znajdzie (`dosmidi.companion`).
+- Urządzenie w samej grze (SOUND.CFG, SETUP) ustawia się jej programem konfiguracji — EmuStart ustawia tylko port
+  DOSBoxa. Diagnostyka: „Uruchom… → Uruchom z diagnostyką” zostawia komunikat błędu gry na ekranie.
+
 ## Powiązane
 
 - [Konfiguracja, porty, ścieżki i logi](Technika-Konfiguracja-porty-ścieżki-i-logi)
 - [API /v1](Technika-API-v1)
 - [EmuStart Server](Technika-Serwer-EmuStart)
 - [Most Lumen ↔ silnik](Technika-Most-Lumen-silnik)
+- [Xbox i Microsoft Store](Technika-Xbox-i-Microsoft-Store)
+- [Gry GOG z archiwum serwera](Technika-Gry-GOG)
 
 
 ## Pliki źródłowe
 
+- [`emustart/emustart/gogfinal.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/gogfinal.py)
 - [`emustart/emustart/hotkey.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/hotkey.py)
 - [`emustart/emustart/remote.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/remote.py)
 - [`emustart/emustart/server.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/server.py)
+- [`emustart/emustart/unelevated.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/unelevated.py)
 - [`emustart/server_main.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/server_main.py)
 - [`lumen/engine/engine_main.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/engine/engine_main.py)
 - [`lumen/src/main/emustart/engine.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/emustart/engine.ts)
+- [`lumen/src/main/hangWatch.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/hangWatch.ts)
+- [`lumen/src/main/xbox/account.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/xbox/account.ts)
 
 ---
 _Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._

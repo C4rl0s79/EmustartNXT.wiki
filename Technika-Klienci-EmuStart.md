@@ -68,6 +68,30 @@ urządzeń działa tylko połączeniem szyfrowanym — zob.
 > (Tailscale)”, ale od wersji 0.43 `/v1` przyjmuje zwykłe HTTP wyłącznie z tego samego komputera
 > (`server.py`, `_v1_ok`). Aktualny jest kod.
 
+### Uruchamianie gier bez uprawnień administratora
+
+Gry i emulatory startują przez `unelevated.popen` (`emustart/emustart/unelevated.py`), a nie wprost
+`subprocess.Popen` (`launcher.py` przy starcie emulatora, `gogfinal.py` przy grach GOG). Gdy proces EmuStart ma
+uprawnienia administratora — co dotyczy silnika w Lumenie, który od 1.0.59 startuje jako administrator — program
+gracza dostaje token powłoki zalogowanego użytkownika (`GetShellWindow` → `OpenProcessToken` → `DuplicateTokenEx` →
+`CreateProcessWithTokenW`). Bez uprawnień (zwykły klient EmuStart, Lumen ze źródeł) to zwykłe `subprocess.Popen`.
+Gdy uruchomienie z tokenem się nie uda, program startuje normalnie, a log zapisuje ostrzeżenie — gra nie zostaje
+bez startu.
+
+### MIDI w grach DOSBox (MT-32 / SC-55)
+
+`emustart/emustart/dosmidi.py` wybiera wyjście MIDI dla gier DOSBox per gra: tryby `auto`, `mt32`, `sc55`,
+`default`. Pliki gry zostają bez zmian — przy starcie DOSBox dostaje dodatkowy plik `-conf` w podfolderze gry
+`.emustart-midi` z `mididevice=win32` i `midiconfig=<numer portu>`; ostatni `-conf` wygrywa. Porty wybiera się
+po nazwie (`config.json`: `midi_mt32_port`, `midi_sc55_port`), a numer jest liczony przy każdym starcie, bo
+Windows zmienia numery po odłączeniu urządzeń USB. Tryb `auto` korzysta z baz `midigames.py` (gry z MT-32 oraz
+gry, które fałszywie deklarują MT-32 — generator `emustart/tools/build_midi_games.py`).
+
+Program grający port (np. Munt `mt32emu-qt.exe` dla MT-32 albo program wskazany w `midi_mt32_app` /
+`midi_sc55_app`; `-` = nic) uruchamia `ensure_companion` tuż przed startem gry, gdy jeszcze nie działa:
+bez uprawnień administratora, zminimalizowany i bez fokusu. `warmup` robi to samo przy starcie Lumena. Wywołania
+z gry GOG: `goglib.py` (start gry z DOSBoxem), ustawienia: metody MIDI w `api.py`.
+
 ## Aplikacja Android (`emustart/android/`)
 
 ### Budowa interfejsu
@@ -124,9 +148,13 @@ Pozostałe pliki Kotlin dzielą się zadaniami: `Server.kt` (adres serwera, toke
 - [`emustart/android/app/build.gradle.kts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/build.gradle.kts)
 - [`emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/MainActivity.kt`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/MainActivity.kt)
 - [`emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/Server.kt`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/android/app/src/main/java/io/github/c4rl0s79/emustart/Server.kt)
+- [`emustart/emustart/dosmidi.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/dosmidi.py)
+- [`emustart/emustart/goglib.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/goglib.py)
+- [`emustart/emustart/launcher.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/launcher.py)
 - [`emustart/emustart/libsync.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/libsync.py)
 - [`emustart/emustart/paths.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/paths.py)
 - [`emustart/emustart/server.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/server.py)
+- [`emustart/emustart/unelevated.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/unelevated.py)
 - [`emustart/main.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/main.py)
 - [`emustart/web/app.js`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/web/app.js)
 

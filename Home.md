@@ -27,5 +27,10 @@ grafiki, konta i zapisy; **Lumen** (Windows) i aplikacja **EmuStart na Androida*
 - [Budowa, testy i wydania](Technika-Budowa-testy-i-wydania)
 - [Konfiguracja, porty, ścieżki i logi](Technika-Konfiguracja-porty-ścieżki-i-logi)
 - [Rozwiązywanie problemów](Technika-Rozwiązywanie-problemów)
+- [Lumen — tryb TV i ustawienia](Technika-Lumen-tryb-TV)
+- [Xbox i Microsoft Store w Lumenie](Technika-Xbox-i-Microsoft-Store)
+- [Gry GOG z archiwum serwera](Technika-Gry-GOG)
+- [Serie gier (IGDB)](Technika-Serie-gier)
+- [Motywy trybu TV jako paczki z serwera](Technika-Motywy-TV)
 
 Pobieranie: [wydania](https://github.com/C4rl0s79/EmustartNXT/releases) (Lumen: `lumen-v…`, EmuStart: `emustart-v…`).

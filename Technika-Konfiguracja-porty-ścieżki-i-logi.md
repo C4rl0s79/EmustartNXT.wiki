@@ -62,6 +62,8 @@ ustawieniami. Wybrane klucze:
 | `server_tunnel_url` | brak | serwer: adres tunelu podawany klientom |
 | `gog_depots_dir` | brak | serwer: archiwum depotów GOG |
 | `server_url`, `server_fp`, `server_account`, `server_key`, `server_keyname`, `server_keykind` | — | klient: zalogowanie do serwera (usuwane przy wylogowaniu, `api.py`) |
+| `midi_mt32_port`, `midi_sc55_port` | zgadywane po nazwie | gry DOSBox: porty MIDI po nazwie; `-` = urządzenie wyłączone (`dosmidi.py`) |
+| `midi_mt32_app`, `midi_sc55_app` | `""` (MT-32: Munt) | program grający port, uruchamiany przed grą i przy starcie Lumena; `-` = nic |
 
 Klucze źródeł grafik (`art_keys`) i klucz urządzenia to dane poufne — nie kopiuj `config.json`
 do zgłoszeń błędów.
@@ -90,6 +92,12 @@ do zgłoszeń błędów.
 | `LUMEN_PYTHON` | Lumen | Python do uruchamiania silnika ze źródeł |
 | `LUMEN_USER_DATA` | Lumen | osobny katalog danych (testy, rozwój) |
 | `LUMEN_DRY_RUN=1` | Lumen | blokuje uruchamianie gier i konfigurację emulatorów |
+| `LUMEN_NO_PAD=1` | Lumen | bez obsługi padów w procesie głównym (testy) |
+| `LUMEN_PAD_DEBUG=1` | Lumen | szczegóły padów Raw HID w logu (`input/rawhid.ts`) |
+| `LUMEN_DEBUG` | Lumen | wpisy info logu także na konsolę (`logger.ts`) |
+| `LUMEN_OFFLINE=1` | Lumen | symulacja braku sieci (`net.ts`) |
+| `LUMEN_STEAM_PATH` | Lumen | folder Steama zamiast wykrytego; `none` — komputer bez Steama (`library/service.ts`) |
+| `LUMEN_UPDATE_FEED` | Lumen | lokalne źródło wydań zamiast GitHuba (rozwój, testy aktualizatora) |
 | `PORTABLE_EXECUTABLE_DIR` | Lumen | ustawia electron-builder w wersji przenośnej |
 | `LUMEN_SIGNING_KEY_FILE` | `lumen/scripts/sign-release.mjs` | klucz do podpisu wydań Lumena |
 | `EMUSTART_SIGNING_KEY` | CI (`windows.yml`) | klucz do podpisu wydań EmuStart |
@@ -105,7 +113,20 @@ do zgłoszeń błędów.
 | Lumen | `<LumenData>\logs\lumen.log`, poprzedni → `lumen.old.log` (`logger.ts`) | powyżej 2 MB |
 | aktualizacja Lumena | `<LumenData>\logs\update.log` | — |
 
-Lumen maskuje w swoim logu sekrety, m.in. token sesji silnika (`registerSecret`).
+Lumen maskuje w swoim logu sekrety, m.in. token sesji silnika i tokeny Xbox (`registerSecret`). Pomocne
+znaczniki w `lumen.log`: `[hang]` (okno nie odpowiada / znów odpowiada, pamięć procesów co 10 min —
+`hangWatch.ts`), `[perf]` (zacięcia interfejsu i procesu głównego), `[deck]`, `[xbox]`, `[app]` (m.in. proces,
+który uruchomił Lumena). Serwer zapisuje pamięć procesu co godzinę (`memwatch.py`).
+
+## Ustawienia Lumena i pliki pomocnicze
+
+- `<LumenData>\settings.json` (`store/settings.ts`, sprawdzane przy wczytaniu): m.in. tryb startu, motyw TV
+  (`tvTheme`), układ listy TV dla grup (`tvLayouts`), aplikacja Azure dla Xbox (`xboxClientId`), katalog Game Pass
+  (`xboxGamePass`), folder i języki gier GOG, Deck; sekrety (klucze API, token Xbox) — w `secrets.json`,
+  szyfrowane, gdy Windows na to pozwala.
+- `%LOCALAPPDATA%\Lumen` — pliki wykrywania drugiej kopii Lumena (`running.json`, `second-instance.json`,
+  `second-instance-<PID>.answer`; `instances.ts`).
+- Autostart wersji zainstalowanej: zadanie Harmonogramu z najwyższymi uprawnieniami (`elevation.ts`).
 
 ## Powiązane
 
@@ -119,8 +140,13 @@ Lumen maskuje w swoim logu sekrety, m.in. token sesji silnika (`registerSecret`)
 - [`emustart/emustart/api.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/api.py)
 - [`emustart/emustart/boot.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/boot.py)
 - [`emustart/emustart/config.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/config.py)
+- [`emustart/emustart/dosmidi.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/dosmidi.py)
 - [`emustart/emustart/paths.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/paths.py)
+- [`lumen/src/main/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/index.ts)
+- [`lumen/src/main/library/service.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/library/service.ts)
 - [`lumen/src/main/logger.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/logger.ts)
+- [`lumen/src/main/net.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/net.ts)
+- [`lumen/src/main/store/settings.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/store/settings.ts)
 
 ---
 _Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._

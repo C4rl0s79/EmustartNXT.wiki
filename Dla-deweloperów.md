@@ -32,19 +32,27 @@ GitHub Actions: EmuStart przy tagu `emustart-v…` (`.github/workflows/windows.y
 | Z czego składa się system i kto z kim rozmawia? | [Przegląd systemu](Technika-Przegląd-systemu) |
 | Jak działa serwer, jego tryby, porty i zabezpieczenia? | [EmuStart Server](Technika-Serwer-EmuStart) |
 | Jak działają klient Windows i aplikacja Android? | [Klienci EmuStart](Technika-Klienci-EmuStart) |
-| Jak zbudowany jest Lumen (tryby, Deck, dane, aktualizacje)? | [Lumen — launcher Electron](Technika-Lumen) |
+| Jak zbudowany jest Lumen (uprawnienia, druga kopia, Deck, dane, aktualizacje)? | [Lumen — launcher Electron](Technika-Lumen) |
+| Jak działa tryb TV (listy, strona gry, motywy, pad), Ustawienia i kopiuj / wklej? | [Lumen — tryb TV i ustawienia](Technika-Lumen-tryb-TV) |
+| Skąd są gry Xbox, Game Pass i jak działa logowanie kontem Xbox? | [Xbox i Microsoft Store](Technika-Xbox-i-Microsoft-Store) |
 | Jak Lumen rozmawia z silnikiem EmuStart? | [Most Lumen ↔ silnik](Technika-Most-Lumen-silnik) |
 | Jakie są trasy `/v1`, jak logują się urządzenia, jak działa synchronizacja zapisów? | [API /v1](Technika-API-v1) |
+| Jak gry GOG trafiają z archiwum serwera na komputer (instalacja, UAC, uruchamianie)? | [Gry GOG z archiwum serwera](Technika-Gry-GOG) |
+| Skąd są serie gier i jak Lumen je układa? | [Serie gier](Technika-Serie-gier) |
+| Jak działają motywy TV z serwera i co je zabezpiecza? | [Motywy trybu TV](Technika-Motywy-TV) |
 | Gdzie są `config.json`, dane, logi; jakie porty i zmienne środowiskowe? | [Konfiguracja, porty, ścieżki i logi](Technika-Konfiguracja-porty-ścieżki-i-logi) |
-| Jak zbudować, przetestować i wydać (tagi `emustart-v…`, `lumen-v…`)? | [Budowa, testy i wydania](Technika-Budowa-testy-i-wydania) |
-| Urządzenie nie widzi serwera / silnik nie startuje? | [Rozwiązywanie problemów](Technika-Rozwiązywanie-problemów) |
+| Jak zbudować, przetestować i wydać (tagi `emustart-v…`, `lumen-v…`), jak opublikować wiki GitHub? | [Budowa, testy i wydania](Technika-Budowa-testy-i-wydania) |
+| Urządzenie nie widzi serwera / silnik nie startuje / Xbox odmawia / brak muzyki MIDI? | [Rozwiązywanie problemów](Technika-Rozwiązywanie-problemów) |
 
 ## Inne źródła w repozytorium
 
-- `emustart/docs/wiki/` — dokumentacja użytkownika EmuStart (instalacja, serwer, Android, pady, …).
+- `emustart/docs/wiki/` i `lumen/docs/wiki/` — dokumentacja użytkownika EmuStart i Lumena; razem z tą wiki
+  publikowana na [wiki GitHub](https://github.com/C4rl0s79/EmustartNXT/wiki) (`scripts/publish_wiki.py`).
+- `lumen/docs/themes/README.md` — jak zrobić motyw trybu TV.
 - `emustart/docs/SAVE_SYNC_DESIGN.md`, `emustart/docs/GOG.md` — projekty synchronizacji zapisów i GOG.
 - `lumen/docs/INTEGRATION.md`, `ARCHITECTURE.md`, `MIGRATION.md`, `TESTING.md` — dokumentacja Lumena.
-- `emustart/CLAUDE.md` — zasady pracy (zakres zmian, sprawdzanie przed PR, wydania, „jeden ekosystem”).
+- `emustart/CLAUDE.md` — zasady pracy (zakres zmian, sprawdzanie przed PR, wydania, „jeden ekosystem”);
+  plan i stan prac — `emustart/CHANGELOG.md` → `[Nieopublikowane]`.
 
 ## Znane rozbieżności dokumentacji z kodem
 
