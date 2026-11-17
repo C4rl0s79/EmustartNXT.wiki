@@ -30,6 +30,26 @@ Xbox.
   produktów) to błąd, a nie pusta lista — stara kopia zostaje (`tests/xbox.test.ts`).
 - Ustawienie „Pokazuj katalog PC Game Pass” (`xboxGamePass`) ukrywa gry z Game Pass spoza komputera i konta.
 
+## Opis gry (strona gry, od Lumena 1.0.77)
+
+Opis nie jest pobierany razem z katalogiem, tylko przy otwarciu strony gry (`xboxDetails` w
+`lumen/src/main/index.ts`):
+
+- `productDetails` (`catalog.ts`) pyta `displaycatalog.mp.microsoft.com/v7.0/products` o jeden StoreId (rynek PL,
+  języki `pl-pl`, potem `en-us`); `detailsOf` bierze z pierwszego języka, który ma treść: opis
+  (`ProductDescription`), krótki opis, producenta (`DeveloperName`), wydawcę (`PublisherName`), gatunki
+  (`Categories` / `Category`) i datę premiery (`OriginalReleaseDate`; „1601-01-01” to w katalogu brak daty).
+  Katalog nie zawsze ma tekst polski — wtedy opis jest angielski.
+- `XboxProvider.productDetails` (`provider.ts`) zapisuje wynik w `xbox-catalog-details.json` obok kopii katalogu:
+  opis — na 30 dni, produkt, którego katalog nie zna — na 7 dni (strona gry nie czeka za każdym razem na katalog);
+  bez sieci zostaje ostatni zapis; odświeżenie wymuszone (`force`) omija zapis.
+- Czego katalog nie ma, uzupełnia LaunchBox (Windows, potem MS-DOS); bez opisu po obu — Wikipedia, jak dla każdej
+  gry ([Lumen — opis i szczegóły gry](Technika-Lumen)). Gra zainstalowana bez StoreId (`PFN-…`) od razu
+  idzie do LaunchBox i Wikipedii.
+
+Wcześniej gry Xbox trafiały na ścieżkę gier Steam i strona pokazywała „Brak danych dla pozycji demonstracyjnej”.
+Testy: `lumen/tests/details.test.ts`.
+
 ## Konto Xbox (`account.ts`)
 
 1. **Logowanie** w osobnym oknie (`loginWindow`, sesja `persist:xbox-login`) na stronie Microsoft — Lumen nie widzi
@@ -72,6 +92,7 @@ pokryte testami automatycznymi.
 
 - [`lumen/src/main/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/index.ts)
 - [`lumen/src/main/xbox/account.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/xbox/account.ts)
+- [`lumen/src/main/xbox/catalog.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/xbox/catalog.ts)
 - [`lumen/src/main/xbox/installed.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/xbox/installed.ts)
 - [`lumen/src/main/xbox/provider.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/xbox/provider.ts)
 

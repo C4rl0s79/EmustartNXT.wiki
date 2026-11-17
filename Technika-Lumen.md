@@ -51,6 +51,40 @@ w `src/main/core/jobs.ts`. Pobieranie Steam ma bajty z `appmanifest_<id>.acf`; p
 `RateMeter` z kolejnych odczytów (okno 30 s, zegar monotoniczny, liczniki stojące dłużej niż okno — bez prędkości),
 a `UnifiedLibrary` odświeża zadania co 10 s, gdy trwa pobieranie Steam.
 
+## Opis i szczegóły gry (strona gry)
+
+Kanał IPC `gameDetails` (`src/main/index.ts`) zbiera opis i fakty gry w dwóch krokach (od Lumena 1.0.77):
+
+1. **Własne źródła** (`ownDetails`, osobna funkcja na rodzaj gry):
+
+   | Gra | Źródło | Braki uzupełnia |
+   |---|---|---|
+   | EmuStart | silnik (`game_detail`) | LaunchBox (po identyfikatorze) |
+   | GOG | folder gry GOG Managera na serwerze | LaunchBox (Windows, potem MS-DOS) |
+   | skrót Steam spoza sklepu | LaunchBox (platforma z tagów skrótu) | — |
+   | Xbox / Microsoft Store | strona produktu w katalogu Microsoft ([Xbox](Technika-Xbox-i-Microsoft-Store)) | LaunchBox |
+   | Steam | sklep Steam (pamięć `cache/meta`) | gra, której sklep nie zwraca — LaunchBox |
+
+2. **Wikipedia — ostatnie źródło dla każdej gry** (`withWikipedia`, `src/main/details/wikipedia.ts`), gdy po
+   kroku 1 nadal nie ma opisu: wyszukiwanie „<tytuł> gra” w polskiej, potem „<tytuł> video game” w angielskiej
+   Wikipedii (jak `metadata.from_wikipedia` na serwerze EmuStart), artykuł o tytule podobnym w co najmniej 75 %
+   i z tymi samymi numerami części (`wikiCandidates`: „Final Fantasy” ≠ „Final Fantasy V”), streszczenie bez stron
+   ujednoznaczniających. Wynik i brak artykułu są zapisywane w `cache/meta/wikipedia.json` (artykuł — 90 dni,
+   brak — 7 dni; czyszczone razem z pamięcią podręczną).
+   Wikimedia odmawia (HTTP 429) przy serii zapytań, więc zapytania idą pojedynczo (najnowsza gra pierwsza),
+   a po odmowie jest przerwa 2–30 min (`pauseAfter429`). Strona gry czeka na Wikipedię najwyżej 5 s
+   (`WIKI_WAIT_MS`); wolniejsze szukanie kończy się w tle i opis pokazuje się przy następnym otwarciu.
+   „Wikipedia też nie ma artykułu” Lumen pisze tylko po faktycznym sprawdzeniu — brak sieci, przerwa i wolna
+   odpowiedź nic nie dodają (odpowiedź `hit` / `miss` / `unknown`).
+
+**Nazwa do szukania** (`detailsTitle`): nazwa w LaunchBox ustawiona przez administratora serwera, potem gra
+wybrana w oknie grafik („Dopasowanie w SteamGridDB”, `prefs.art[id].sgdbGameName`), potem nazwa ze sklepu.
+Zmiana dopasowania czyści fakty LaunchBox gry, a strona gry na pulpicie (`screens/Details.tsx`) i w trybie TV
+(`useDetails` w `tv/gameParts.tsx`) pobiera opis na nowo. W trybie TV opis jest trzymany przez sesję tylko wtedy,
+gdy go znaleziono — błąd albo strona bez opisu są pytane ponownie. Pozycje demonstracyjne (`demo:`) nie są nigdzie
+szukane. Pod opisem strona gry podaje źródło („Opis: katalog Microsoft Store”, „Opis: Wikipedia (…)”; przy opisie
+z Wikipedii inne źródła figurują jako „Szczegóły: …”). Testy: `lumen/tests/details.test.ts`.
+
 ## Dwa układy jednego interfejsu
 
 `UiModeManager` (`src/main/core/uiMode.ts`): jeden renderer React, dwa układy — **pulpit** (wygląd
@@ -147,6 +181,7 @@ Budowa i wydanie Lumena: [Budowa, testy i wydania](Technika-Budowa-testy-i-wydan
 - [`lumen/src/main/core/unifiedLibrary.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/core/unifiedLibrary.ts)
 - [`lumen/src/main/dataDir.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/dataDir.ts)
 - [`lumen/src/main/deckWindow.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/deckWindow.ts)
+- [`lumen/src/main/details/wikipedia.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/details/wikipedia.ts)
 - [`lumen/src/main/elevation.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/elevation.ts)
 - [`lumen/src/main/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/index.ts)
 - [`lumen/src/main/instances.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/instances.ts)
@@ -154,6 +189,7 @@ Budowa i wydanie Lumena: [Budowa, testy i wydania](Technika-Budowa-testy-i-wydan
 - [`lumen/src/preload/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/preload/index.ts)
 - [`lumen/src/renderer/src/deck/DeckPanel.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/deck/DeckPanel.tsx)
 - [`lumen/src/renderer/src/lib/artCache.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/lib/artCache.ts)
+- [`lumen/src/renderer/src/tv/gameParts.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/gameParts.tsx)
 - [`lumen/src/shared/deck.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/shared/deck.ts)
 
 ---

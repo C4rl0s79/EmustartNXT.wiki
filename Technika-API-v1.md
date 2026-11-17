@@ -94,6 +94,22 @@ urządzeniu, `core_id` jest obowiązkowy dla RetroArcha, a `bundle_kind` to `sav
 z dwóch urządzeń to **konflikt rozstrzygany przez gracza**; przegrana wersja zostaje w historii
 na serwerze.
 
+## Wybory grafik (`emustart/emustart/userart.py`)
+
+`POST /v1/userart/choices` wymienia wybory grafik konta: klient wysyła swoje wybory `{key, choice, at}`, serwer
+przyjmuje nowsze (`at`) i oddaje wszystkie wybory konta. Od EmuStart 0.68.0 jest **jeden wybór na grę i rodzaj
+grafiki** (klucz `desktop|<gra>|<rodzaj>`), bo pulpit, Deck i tryb TV Lumena pokazują te same grafiki
+([Lumen — tryb TV](Technika-Lumen-tryb-TV)). Zgodność ze starszymi klientami (Lumen ≤ 1.0.75, klient
+EmuStart ≤ 0.67.0), które znały osobne wybory trybu TV:
+
+- klucz `tv|…` z zapytania jest zapisywany jako ten sam wybór `desktop|…` (nowszy wygrywa); pusty wybór `tv|…`
+  znaczył „TV bez własnej grafiki” i jest pomijany, więc nie usuwa wspólnej grafiki;
+- stare wpisy `tv|…` w indeksie konta są przy synchronizacji łączone z `desktop|…` (nowszy zostaje);
+- odpowiedź podaje każdy wybór także pod `tv|…` — tylko w odpowiedzi, nie w danych serwera.
+
+Klient EmuStart (`ownart.py`) wysyła swoje grafiki jako `desktop|…`. Lumen (`lumen/src/main/art/artSync.ts`)
+traktuje `tv|…` z serwera jak ten sam wybór i pomija pusty `tv|…`.
+
 ## Kody błędów
 
 | Kod | Kiedy |
@@ -117,8 +133,11 @@ EmuStart po polu `reason` w odpowiedzi na `POST /v1/auth/challenge`.
 
 - [`emustart/docs/SAVE_SYNC_DESIGN.md`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/docs/SAVE_SYNC_DESIGN.md)
 - [`emustart/emustart/enroll.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/enroll.py)
+- [`emustart/emustart/ownart.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/ownart.py)
 - [`emustart/emustart/remote.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/remote.py)
 - [`emustart/emustart/server.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/server.py)
+- [`emustart/emustart/userart.py`](https://github.com/C4rl0s79/EmustartNXT/blob/main/emustart/emustart/userart.py)
+- [`lumen/src/main/art/artSync.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/art/artSync.ts)
 
 ---
 _Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._

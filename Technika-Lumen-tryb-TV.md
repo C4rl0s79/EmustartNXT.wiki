@@ -30,8 +30,28 @@ albo „jeszcze nie grana”, rok i system; wszystkie szczegóły są na stronie
 jeden znacznik (`stateTag`: w grze → pobieranie → na dysku → lokalnie / zainstalowana).
 
 Sterowanie listy: A — strona gry, X — „Graj” od razu (`usePrimaryAction`, ta sama główna akcja co w szczegółach
-pulpitu), Y — filtry i sortowanie (`TvFilters`, zapamiętane dla grupy), L3 — szukaj, R3 — ulubiona, LB / RB —
-o stronę, LT / RT — skok po literach (`letters.ts`, według klucza sortowania), Start — menu.
+pulpitu), Y — filtry i sortowanie (`TvFilters`, zapamiętane dla grupy, wspólne z pulpitem — niżej), L3 — szukaj,
+R3 — ulubiona, LB / RB — o stronę, LT / RT — skok po literach (`letters.ts`, według klucza sortowania), Start — menu.
+
+### Wspólne z pulpitem: grafiki, filtry i sortowanie
+
+Tryb TV i pulpit to dwa widoki tej samej biblioteki (ustalenie z 2026-11-17, Lumen 1.0.76). Różnią się
+pokazaniem, nie danymi:
+
+- **Grafiki gry.** Pulpit, Deck i tryb TV czytają jeden zbiór wyborów `prefs.art` (także grafiki grup biblioteki
+  `navgrp:…`) i tę samą kolejność źródeł: żądanie obrazka gry idzie tą samą drogą w każdym widoku (`emuArt` /
+  `artwork.resolve` w `lumen/src/main/index.ts`); osobną funkcję ma tylko grafika grupy (`groupArt`: wybór gracza,
+  potem domyślna z serwera). Okno grafik otwarte w trybie TV zmienia te same grafiki co na pulpicie; tryb TV
+  różni się tylko nazwami rodzajów („Okładka”, „Zrzut / tło”) i brakiem ikon. Lumen 1.0.9–1.0.75 trzymał osobne
+  wybory TV (`artTv`); przy wczytaniu ustawień przechodzą one do `art` (`mergeTvArt` w
+  `lumen/src/main/store/prefs.ts`): wybór tylko w TV — ten wybór, przy obu — nowszy według znacznika czasu.
+- **Filtry i sortowanie grupy.** Jeden zapis na grupę (`lumen.filter.<id podgrupy>`, `filterId` w
+  `tv/filters.ts`; cała grupa na karuzeli — jej „Wszystkie”, np. `fav/all`) czytany przez `TvGames` i pulpit
+  (`screens/Group.tsx`). Filtr instalacji z paska pulpitu to pole „Pokaż” (`local` / `notlocal`), „Sortuj” —
+  sortowanie (`title` / `last` / `added` / `time`); oba widoki filtrują i sortują tą samą funkcją `apply`. W oknie
+  filtrów TV są więc też „tylko niezainstalowane” (gry EmuStart: „tylko poza cache”) i sortowanie „nowo dodane”.
+  Stare osobne zapisy (≤ 1.0.75) są czytane raz: najpierw zapis TV grupy (`oldTvKeys`), bez niego — pulpitu, i od
+  razu zapisywane jako wspólny, więc oba widoki widzą to samo.
 
 Skok po literach bierze literę z klucza sortowania gry (`sortName`, bez „The / A / An”). Gry jednej serii stoją
 na liście razem pod nazwą serii ([Serie gier](Technika-Serie-gier)), więc gra w takim bloku liczy się do
@@ -124,8 +144,12 @@ strona „Lumen-tryb-TV” (źródło `lumen/docs/wiki/Lumen-tryb-TV.md`).
 ## Pliki źródłowe
 
 - [`lumen/src/main/editMenu.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/editMenu.ts)
+- [`lumen/src/main/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/index.ts)
+- [`lumen/src/main/store/prefs.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/store/prefs.ts)
 - [`lumen/src/renderer/src/lib/primary.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/lib/primary.ts)
+- [`lumen/src/renderer/src/screens/Group.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/screens/Group.tsx)
 - [`lumen/src/renderer/src/screens/Settings.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/screens/Settings.tsx)
+- [`lumen/src/renderer/src/tv/filters.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/filters.ts)
 - [`lumen/src/renderer/src/tv/gameParts.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/gameParts.tsx)
 - [`lumen/src/renderer/src/tv/letters.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/letters.ts)
 - [`lumen/src/renderer/src/tv/themes.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/tv/themes.ts)
