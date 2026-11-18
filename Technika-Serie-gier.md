@@ -50,6 +50,13 @@ grupa. Okno „Seria” (`lumen/src/renderer/src/modals/SeriesEditor.tsx`, z Opc
 platformy, które gracz ma (jedna pozycja na grę, z rokiem oryginału i źródłem), wybór serii i grupy z listy
 z wyszukiwaniem, „Utwórz serię” na miejscu, przesuwanie gry „Wcześniej / Później”.
 
+**Seria gracza od pierwszej gry** (od Lumena 1.0.78): seria rozpoznana (IGDB, tytuł) liczy się w opcjach gry
+i w oknie „Seria” dopiero od dwóch gier, ale seria z nazwą nadaną przez gracza (`prefs.series[id].name`) — od
+pierwszej. Opcje gry pokazują wtedy np. „Dragon Lance · 1 z 1” (`seriesSummary`), a okno „Seria” — nazwę serii
+i podpowiedź, że kolejne gry dołącza się z ich opcji („Dołącz do serii…” → ta seria na liście, ta sama platforma;
+lista `seriesOnScope` pokazuje serię gracza z jedną grą). „Wcześniej / Później w serii” pojawia się od dwóch gier.
+Wcześniej nowa seria z jedną grą zapisywała się, ale opcje gry pokazywały „brak — można dołączyć do serii”.
+
 ## Kolekcje kont (od EmuStart 0.67.0, Lumen 1.0.75)
 
 Kategorie Lumena są lokalne, ale ich skład z grami EmuStart trafia na serwer, żeby APK mógł je pokazać.
@@ -71,7 +78,8 @@ Kategorie Lumena są lokalne, ale ich skład z grami EmuStart trafia na serwer, 
 ## Testy
 
 `emustart/tests/test_igdb_series.py`, `emustart/tests/test_series_sync.py`, `emustart/tests/test_usercollections.py`,
-`lumen/tests/series.test.ts`, `lumen/tests/seriesSync.test.ts`, `lumen/tests/prefs.test.ts` (kolekcje dla APK).
+`lumen/tests/series.test.ts`, `lumen/tests/seriesSync.test.ts`, `lumen/tests/prefs.test.ts` (kolekcje dla APK),
+`lumen/tests/seriesSummary.test.ts` (seria gracza z jedną grą w opcjach gry).
 
 
 ## Pliki źródłowe
@@ -81,7 +89,9 @@ Kategorie Lumena są lokalne, ale ich skład z grami EmuStart trafia na serwer, 
 - [`lumen/src/main/art/artSync.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/art/artSync.ts)
 - [`lumen/src/main/index.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/index.ts)
 - [`lumen/src/main/series.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/main/series.ts)
+- [`lumen/src/renderer/src/modals/SeriesEditor.tsx`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/renderer/src/modals/SeriesEditor.tsx)
 - [`lumen/src/shared/series.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/src/shared/series.ts)
+- [`lumen/tests/seriesSummary.test.ts`](https://github.com/C4rl0s79/EmustartNXT/blob/main/lumen/tests/seriesSummary.test.ts)
 
 ---
 _Strona wygenerowana przez OpenWiki z kodu repozytorium; fragmenty oznaczone „TODO: do weryfikacji” nie zostały jeszcze sprawdzone._
